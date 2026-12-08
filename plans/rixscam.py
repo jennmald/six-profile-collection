@@ -46,12 +46,12 @@ def rixscam_acquire_w_shutter(Ei_vals, m7_pit_vals, num_rixs_im, extra_md = ' ' 
             uid = yield from count([rixscam, sclr, ring_curr],num=1, md = {'reason':'{}'. format(md_string)}) 
                 
             if uid == None:
-                uid = db[-1].start['scan_id']#+1+j+scan_num_cor
-                f_string += 'scan no ' + str(db[uid].start['scan_id'])  + ' ' + str(md_string) + '\n'
+                uid = scan_id_of(-1)#+1+j+scan_num_cor
+                f_string += 'scan no ' + str(uid)  + ' ' + str(md_string) + '\n'
                 print(md_string)
                 #f_string += 'scan no ' + str(uid) + ': E = ' + str(np.round(Ei_vals[i],3)) + '\n'
             else:
-                f_string += 'scan no ' + str(db[uid].start['scan_id'])  + ' ' + str(md_string) + '\n'
+                f_string += 'scan no ' + str(scan_id_of(uid))  + ' ' + str(md_string) + '\n'
                 #f_string += 'scan no ' + str(db[uid].start['scan_id']) + ': E = ' + str(np.round(Ei_vals[i],3)) + '\n'
          
         #DARKS
@@ -60,7 +60,7 @@ def rixscam_acquire_w_shutter(Ei_vals, m7_pit_vals, num_rixs_im, extra_md = ' ' 
             uid = yield from count([rixscam, sclr, ring_curr],num=1, md = {'reason':'gv:sc1 dark'})        
             if uid == None:
                uid = -1
-            f_string += 'scan no ' + str(db[uid].start['scan_id']) + ':  dark \n'
+            f_string += 'scan no ' + str(scan_id_of(uid)) + ':  dark \n'
         yield from mv(gvbt1,'Close')
         yield from mv(gvsc1,'Open')
 
@@ -117,12 +117,12 @@ def rixscam_acquire_w_shutter_count(Ei_vals, m7_pit_vals, num_rixs_im, extra_md 
             uid = yield from count([rixscam, sclr, ring_curr],num=1, md = {'reason':'{}'. format(md_string)}) 
                 
             if uid == None:
-                uid = db[-1].start['scan_id']#+1+j+scan_num_cor
-                f_string += 'scan no ' + str(db[uid].start['scan_id'])  + ' ' + str(md_string) + '\n'
+                uid = scan_id_of(-1)#+1+j+scan_num_cor
+                f_string += 'scan no ' + str(uid)  + ' ' + str(md_string) + '\n'
                 print(md_string)
                 #f_string += 'scan no ' + str(uid) + ': E = ' + str(np.round(Ei_vals[i],3)) + '\n'
             else:
-                f_string += 'scan no ' + str(db[uid].start['scan_id'])  + ' ' + str(md_string) + '\n'
+                f_string += 'scan no ' + str(scan_id_of(uid))  + ' ' + str(md_string) + '\n'
                 #f_string += 'scan no ' + str(db[uid].start['scan_id']) + ': E = ' + str(np.round(Ei_vals[i],3)) + '\n'
          
         #DARKS
@@ -131,7 +131,7 @@ def rixscam_acquire_w_shutter_count(Ei_vals, m7_pit_vals, num_rixs_im, extra_md 
             uid = yield from count([rixscam, sclr, ring_curr],num=1, md = {'reason':'gv:sc1 dark'})        
             if uid == None:
                uid = -1
-            f_string += 'scan no ' + str(db[uid].start['scan_id']) + ':  dark \n'
+            f_string += 'scan no ' + str(scan_id_of(uid)) + ':  dark \n'
         yield from mv(gvbt1,'Close')
         yield from mv(gvsc1,'Open')
 
@@ -149,10 +149,10 @@ def rixscam_cff_optimization_centroid(cts, num_scans=1,extra_md = '' ):
     #y_val=  529.3
     #x_ideal= 3.95
 
-    x_ideal= 2.40
+    x_ideal= 2.37
     
-    x_start= x_ideal - 0.01 * 3 # 0.02 fine step
-    x_stop=  x_ideal + 0.01 * 3 # 0.02 fine step
+    x_start= x_ideal - 0.02 * 3 # 0.02 fine step
+    x_stop=  x_ideal + 0.02 * 3 # 0.02 fine step
     number= 7
     yield from mv(gvbt1,'Open')
     f_string=''
@@ -169,7 +169,7 @@ def rixscam_cff_optimization_centroid(cts, num_scans=1,extra_md = '' ):
         uid = yield from count([rixscam],num=cts, md = {'reason':' {}'. format(extra_md)})        
         if uid == None:
            uid = -1
-        f_string += 'scan no ' + str(db[uid].start['scan_id']) + ': pgm.cff = ' + str(x_val) + '\n'
+        f_string += 'scan no ' + str(scan_id_of(uid)) + ': pgm.cff = ' + str(x_val) + '\n'
 
     yield from mv(gvbt1,'Close')
     #yield from mv (x_motor,x_ideal)
@@ -180,15 +180,15 @@ def rixscam_m7_gr_2_axis_centroid(cts, num_scans=1, extra_md = ' '):
     precison_digit = 4
     dets = [ring_curr, rixscam]
     y_motor= espgm.m7pit
-    y_ideal = 5.554995 
-    y_start = y_ideal - 0.01 * 3
-    y_stop = y_ideal + 0.01 * 3
+    y_ideal = 5.5452
+    y_start = y_ideal - 0.004 * 7 
+    y_stop = y_ideal - 0.004 * 1
     #fine steps 0.004
 
     x_motor=  espgm.grpit
-    x_ideal=  5.953896 
-    x_start= x_ideal - 0.005 * 3
-    x_stop = x_ideal + 0.005 * 3
+    x_ideal=  5.9208
+    x_start= x_ideal - 0.002 * 7
+    x_stop = x_ideal - 0.002 * 1
     #fine steps 0.002
     num = 7
     
@@ -205,7 +205,7 @@ def rixscam_m7_gr_2_axis_centroid(cts, num_scans=1, extra_md = ' '):
             uid = yield from count(dets, num=cts, md = {'reason':' m7-gr scan {}'. format(extra_md)})        
             if uid == None:
                 uid = -1
-            f_string += 'scan no ' + str(db[uid].start['scan_id']) + ': gr_pit = ' + str(x_val) + \
+            f_string += 'scan no ' + str(scan_id_of(uid)) + ': gr_pit = ' + str(x_val) + \
                         ' , m7_pit = ' + str(y_val) + '\n'
 
     yield from mv(gvbt1,'Close')
@@ -220,16 +220,16 @@ def rixscam_m6_m7_2_axis_centroid(cts, num_scans=1, extra_md = ' '):
     dets = [ ring_curr, rixscam]
     precison_digit = 4
     y_motor= m6.pit
-    y_ideal = 1.4142
-    y_start= y_ideal - 0.001 * 3
-    y_stop = y_ideal + 0.001 * 3
+    y_ideal = 1.4172
+    y_start= y_ideal - 0.001 * 6
+    y_stop = y_ideal + 0.001 * 0
     # fine step is 0.0005 but it may be too small.
 	#CHANGED STEP TO 0.001 and 4 on each side
 
     x_motor=  espgm.m7pit
-    x_ideal= 5.5382
-    x_start= x_ideal - 0.001 * 3
-    x_stop = x_ideal + 0.001 * 3
+    x_ideal= 5.5212
+    x_start= x_ideal - 0.001 * 6
+    x_stop = x_ideal + 0.001 * 0
     num = 7
 
 
@@ -247,7 +247,7 @@ def rixscam_m6_m7_2_axis_centroid(cts, num_scans=1, extra_md = ' '):
             uid = yield from count(dets, num=cts, md = {'reason':' m7-gr scan {}'. format(extra_md)})        
             if uid == None:
                 uid = -1
-            f_string += 'scan no ' + str(db[uid].start['scan_id']) + ': m7_pit = ' + str(x_val) + \
+            f_string += 'scan no ' + str(scan_id_of(uid)) + ': m7_pit = ' + str(x_val) + \
                         ' , m6_pit = ' + str(y_val) + '\n'
 
     yield from mv(gvbt1,'Close')
@@ -274,7 +274,7 @@ def rixscam_dc_optimization_centroid(cts, num_scans=1, extra_md = '' ):
         uid = yield from count(dets,num=cts, md = {'reason':' {}'. format(extra_md)})        
         if uid == None:
             uid = -1
-        f_string += 'scan no ' + str(db[uid].start['scan_id']) + ': dc_z = ' + str(x_val) + '\n'
+        f_string += 'scan no ' + str(scan_id_of(uid)) + ': dc_z = ' + str(x_val) + '\n'
 
 
     yield from mv(gvbt1,'Close')
@@ -288,9 +288,9 @@ def rixscam_pgm_en_centroid(cts, num_scans=1, extra_md = '' ):
     """
 
     x_motor=pgm.en
-    x_start = 510
-    x_stop = 530
-    num = 21
+    x_start = 525
+    x_stop = 540
+    num = 16
 
     extslt_vg_value = np.round(extslt.vg.user_readback.value,0)	
     
@@ -306,7 +306,7 @@ def rixscam_pgm_en_centroid(cts, num_scans=1, extra_md = '' ):
         #uid = yield from count([rixscam],num=1, md = {'reason':'{} energy calibration - {}um vg'.format(extra_md, extslt_vg_value)})        
         if uid == None:
             uid = -1
-        f_string += 'scan no ' + str(db[uid].start['scan_id']) + ': pgm_en = ' + str(x_val) + '\n'
+        f_string += 'scan no ' + str(scan_id_of(uid)) + ': pgm_en = ' + str(x_val) + '\n'
    
     yield from mv(gvbt1,'Close')
     print (f_string)
@@ -331,7 +331,7 @@ def rixscam_extslit_centroid(cts, num_scans=1, extra_md = '' ):
         uid = yield from count([rixscam], num=cts, md = {'reason':'{} resolution - {}um vg'.format(extra_md, extslt_vg_value)})          
         if uid == None:
             uid = -1
-        f_string += 'scan no ' + str(db[uid].start['scan_id']) + ': extslit_vg = ' + str(i) + '\n'
+        f_string += 'scan no ' + str(scan_id_of(uid)) + ': extslit_vg = ' + str(i) + '\n'
    
     yield from mv(gvbt1,'Close')
     print (f_string)
@@ -369,7 +369,7 @@ def rixscam_m5_roll_optimization_centroid(cts, num_scans=1,extra_md = '' ):
         uid = yield from count([rixscam],num=cts, md = {'reason':' {}'. format(extra_md)})        
         if uid == None:
             uid = -1
-        f_string += 'scan no ' + str(db[uid].start['scan_id']) + ': pgm.cff = ' + str(x_val) + '\n'
+        f_string += 'scan no ' + str(scan_id_of(uid)) + ': pgm.cff = ' + str(x_val) + '\n'
 
 
     yield from mv(gvbt1,'Close')
@@ -395,7 +395,7 @@ def rixscam_m6_mask_study_centroid(cts, num_scans=1,extra_md = '' ):
         uid = yield from count([rixscam],num=cts, md = {'reason':' {}'. format(extra_md)})        
         if uid == None:
             uid = -1
-        f_string += 'scan no ' + str(db[uid].start['scan_id']) + ': m6_mask = ' + str(x_val) + '\n'
+        f_string += 'scan no ' + str(scan_id_of(uid)) + ': m6_mask = ' + str(x_val) + '\n'
 
 
     yield from mv(gvbt1,'Close')
